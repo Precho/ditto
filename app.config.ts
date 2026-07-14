@@ -28,6 +28,7 @@ const config: ExpoConfig = {
   },
   plugins: [
     'expo-router',
+    '@dittolive/ditto',
     [
       'expo-splash-screen',
       {
