@@ -1,0 +1,11 @@
+**/.git
+**/.svn
+**/.hg
+**/node_modules
+bun.lock
+assets/*
+.env
+.gitignore
+**/*.sh
+drizzle/**
+.rnstorybook/**
