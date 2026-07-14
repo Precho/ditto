@@ -1,81 +1,62 @@
-import { PermissionsAndroid, Platform, StyleSheet } from 'react-native';
+import { Button, PermissionsAndroid, Platform, StyleSheet, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
-
-import * as Device from 'expo-device';
 
 import { AnimatedIcon } from '@/components/animated-icon';
 import { ThemedText } from '@/components/themed-text';
 import { ThemedView } from '@/components/themed-view';
+import { TodoList } from '@/components/todo-list';
 import { BottomTabInset, MaxContentWidth, Spacing } from '@/constants/theme';
+import { useTodos } from '@/hooks/use-todos';
 
 const requestPermissions = async () => {
-  if (Platform.OS !== 'android') {
-    return;
-  }
+  if (Platform.OS !== 'android') return;
 
   const granted = await PermissionsAndroid.requestMultiple([
     PermissionsAndroid.PERMISSIONS.BLUETOOTH_CONNECT,
     PermissionsAndroid.PERMISSIONS.BLUETOOTH_ADVERTISE,
-    PermissionsAndroid.PERMISSIONS.NEARBY_WIFI_DEVICES,
     PermissionsAndroid.PERMISSIONS.BLUETOOTH_SCAN,
+    PermissionsAndroid.PERMISSIONS.NEARBY_WIFI_DEVICES,
   ]);
 
   Object.entries(granted).forEach(([permission, result]) => {
-    if (result === PermissionsAndroid.RESULTS.GRANTED) {
-      console.log(`${permission} granted`);
-    } else {
-      console.log(`${permission} denied`);
-    }
+    console.log(`${permission}: ${result}`);
   });
 };
 
-const getDevMenuHint = () => {
-  if (Platform.OS === 'web') {
-    return <ThemedText type="small">use browser devtools</ThemedText>;
-  }
-  if (Device.isDevice) {
-    return (
-      <ThemedText type="small">
-        shake device or press <ThemedText type="code">m</ThemedText> in terminal
-      </ThemedText>
-    );
-  }
-  const shortcut = Platform.OS === 'android' ? 'cmd+m (or ctrl+m)' : 'cmd+d';
-  return (
-    <ThemedText type="small">
-      press <ThemedText type="code">{shortcut}</ThemedText>
-    </ThemedText>
-  );
-};
-
 const HomeScreen = () => {
+  const { todos, connected, error, connect } = useTodos();
+
   return (
     <ThemedView style={styles.container}>
       <SafeAreaView style={styles.safeArea}>
         <ThemedView style={styles.heroSection}>
           <AnimatedIcon />
-          <ThemedText type="title" style={styles.title}>
-            Welcome to Ditto
-          </ThemedText>
+
+          <ThemedText type="title">Welcome to Ditto</ThemedText>
+
+          <View style={styles.statusRow}>
+            <View
+              style={[styles.statusDot, connected && styles.statusDotConnected]}
+            />
+            <ThemedText themeColor="textSecondary">
+              {connected ? 'Connected' : 'Not connected'}
+            </ThemedText>
+          </View>
+
+          {error && (
+            <ThemedText themeColor="textSecondary" style={styles.errorText}>
+              {error}
+            </ThemedText>
+          )}
         </ThemedView>
 
-        {/* <ThemedText type="code" style={styles.code}>
-          get started
-        </ThemedText>
+        <ThemedView style={styles.stepContainer}>
+          <Button title="1. Request Permissions" onPress={requestPermissions} />
 
-        <ThemedView type="backgroundElement" style={styles.stepContainer}>
-          <HintRow
-            title="Try editing"
-            hint={<ThemedText type="code">src/app/index.tsx</ThemedText>}
-          />
-          <HintRow title="Dev tools" hint={getDevMenuHint()} />
-          <HintRow
-            title="Fresh start"
-            hint={<ThemedText type="code">npm run reset-project</ThemedText>}
-          />
+          <Button title="2. Initialize Ditto" onPress={connect} />
         </ThemedView>
 
-        {Platform.OS === 'web' && <WebBadge />} */}
+        <TodoList todos={todos} connected={connected} />
       </SafeAreaView>
     </ThemedView>
   );
@@ -99,20 +80,30 @@ const styles = StyleSheet.create({
   },
   heroSection: {
     alignItems: 'center',
-    justifyContent: 'center',
-    flex: 1,
     paddingHorizontal: Spacing.four,
-    gap: Spacing.four,
+    paddingTop: Spacing.four,
+    gap: Spacing.three,
   },
-  title: {
-    textAlign: 'center',
+  statusRow: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: Spacing.two,
   },
-  code: {
-    textTransform: 'uppercase',
+  statusDot: {
+    width: 8,
+    height: 8,
+    borderRadius: 4,
+    backgroundColor: '#B0B4BA',
+  },
+  statusDotConnected: {
+    backgroundColor: '#34C759',
+  },
+  errorText: {
+    color: '#FF3B30',
   },
   stepContainer: {
-    gap: Spacing.three,
     alignSelf: 'stretch',
+    gap: Spacing.three,
     paddingHorizontal: Spacing.three,
     paddingVertical: Spacing.four,
     borderRadius: Spacing.four,
