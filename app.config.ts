@@ -28,7 +28,13 @@ const config: ExpoConfig = {
   },
   plugins: [
     'expo-router',
-    '@dittolive/ditto',
+    [
+      '@dittolive/ditto',
+      {
+        bluetoothUsageDescription: 'My custom BLE usage prompt message.',
+        localNetworkUsageDescription: 'My custom LAN usage prompt message.',
+      },
+    ],
     [
       'expo-splash-screen',
       {
