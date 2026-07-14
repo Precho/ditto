@@ -50,5 +50,8 @@
     "format": "prettier --write .",
     "clean": "rm -rf ./node_modules ./.expo/ ./ios/ ./android/ && bun install --frozen-lockfile"
   },
-  "private": true
+  "private": true,
+  "patchedDependencies": {
+    "@dittolive/ditto@5.0.2": "patches/@dittolive%2Fditto@5.0.2.patch"
+  }
 }

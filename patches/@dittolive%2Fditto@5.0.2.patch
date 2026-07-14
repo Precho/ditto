@@ -1,0 +1,124 @@
+diff --git a/node_modules/@dittolive/ditto/.bun-tag-80ce72ec79c95357 b/.bun-tag-80ce72ec79c95357
+new file mode 100644
+index 0000000000000000000000000000000000000000..e69de29bb2d1d6434b8b29ae775ad8c2e48c5391
+diff --git a/react-native/cpp/include/TypedArray.hpp b/react-native/cpp/include/TypedArray.hpp
+index 831505503a827f1c38cc41ac99275107bea5feb9..0b1e6a70ac97d38de4433e9056d3beb45819863a 100644
+--- a/react-native/cpp/include/TypedArray.hpp
++++ b/react-native/cpp/include/TypedArray.hpp
+@@ -5,6 +5,8 @@
+ 
+ namespace jsi = facebook::jsi;
+ 
++namespace ditto_rn {
++
+ enum class TypedArrayKind {
+   Int8Array,
+   Int16Array,
+@@ -165,3 +167,5 @@ TypedArray<T> TypedArrayBase::as(jsi::Runtime &runtime) && {
+   }
+   return std::move(*this).get<T>(runtime);
+ }
++
++} // namespace ditto_rn
+diff --git a/react-native/cpp/src/Attachment.cpp b/react-native/cpp/src/Attachment.cpp
+index 2fc8323ab4895facdeefa0a6a4863df7e37d6c5b..60691da5a7342797163a534616c704d280425f5c 100644
+--- a/react-native/cpp/src/Attachment.cpp
++++ b/react-native/cpp/src/Attachment.cpp
+@@ -147,7 +147,7 @@ Function ditto_new_attachment_from_bytes(Runtime &runtime)
+     attachment.setProperty(runtime, "len", uint64ToBigIntOrNumber(runtime , c_attachment.len));
+     // Factor this out as: cSliceToUInt8Array()
+     std::vector<uint8_t> id(c_attachment.id.ptr, c_attachment.id.ptr + c_attachment.id.len);
+-    TypedArray<TypedArrayKind::Uint8Array> typedArray(runtime, id);
++    ditto_rn::TypedArray<ditto_rn::TypedArrayKind::Uint8Array> typedArray(runtime, id);
+     attachment.setProperty(runtime, "id", typedArray);
+     attachment.setProperty(runtime, "handle", cPointerToJSPointerObject(runtime, c_attachment.handle));
+ 
+@@ -192,7 +192,7 @@ Function ditto_new_attachment_from_file(Runtime &runtime)
+     attachment.setProperty(runtime, "len", uint64ToBigIntOrNumber(runtime, c_attachment.len));
+     // Factor this out as: cSliceToUInt8Array()
+     std::vector<uint8_t> id(c_attachment.id.ptr, c_attachment.id.ptr + c_attachment.id.len);
+-    TypedArray<TypedArrayKind::Uint8Array> typedArray(runtime, id);
++    ditto_rn::TypedArray<ditto_rn::TypedArrayKind::Uint8Array> typedArray(runtime, id);
+     attachment.setProperty(runtime, "id", typedArray);
+     attachment.setProperty(runtime, "handle", cPointerToJSPointerObject(runtime, c_attachment.handle));
+ 
+diff --git a/react-native/cpp/src/FFIUtils.cpp b/react-native/cpp/src/FFIUtils.cpp
+index 6e74d509df95cf228cc712bdf42d5f4f8c0c3577..f592d2858e1fccc164aca340dc82a949e96e22f4 100644
+--- a/react-native/cpp/src/FFIUtils.cpp
++++ b/react-native/cpp/src/FFIUtils.cpp
+@@ -63,7 +63,7 @@ Function sliceRefToUInt8Array(Runtime &runtime) {
+       return Value::null();
+     }
+ 
+-    TypedArray<TypedArrayKind::Uint8Array> typedArray(runtime, slice.len);
++    ditto_rn::TypedArray<ditto_rn::TypedArrayKind::Uint8Array> typedArray(runtime, slice.len);
+     ArrayBuffer arrayBuffer = typedArray.getBuffer(runtime);
+     std::memcpy(arrayBuffer.data(runtime), slice.ptr, slice.len);
+ 
+@@ -88,7 +88,7 @@ Function sliceBoxedToUInt8Array(Runtime &runtime) {
+       return Value::null();
+     }
+ 
+-    TypedArray<TypedArrayKind::Uint8Array> typedArray(runtime, slice.len);
++    ditto_rn::TypedArray<ditto_rn::TypedArrayKind::Uint8Array> typedArray(runtime, slice.len);
+     ArrayBuffer arrayBuffer = typedArray.getBuffer(runtime);
+     std::memcpy(arrayBuffer.data(runtime), slice.ptr, slice.len);
+ 
+diff --git a/react-native/cpp/src/IO.cpp b/react-native/cpp/src/IO.cpp
+index 2f18fa939011288a381f185997ed005d65e72628..2cf33ad84bb32459c4e50cc6f25abf30d9bdec69 100644
+--- a/react-native/cpp/src/IO.cpp
++++ b/react-native/cpp/src/IO.cpp
+@@ -34,7 +34,7 @@ Function readFile(Runtime &runtime)
+ 
+       // Read the file into a vector
+       std::vector<uint8_t> buffer((std::istreambuf_iterator<char>(fileStream)), std::istreambuf_iterator<char>());
+-      return TypedArray<TypedArrayKind::Uint8Array>(runtime, buffer);
++      return ditto_rn::TypedArray<ditto_rn::TypedArrayKind::Uint8Array>(runtime, buffer);
+     } catch (const std::exception& e) {
+       throw JSError(runtime, e.what());
+     }
+diff --git a/react-native/cpp/src/Presence.cpp b/react-native/cpp/src/Presence.cpp
+index 2c9bfb662716052d6b3197d9819479c17c5ae099..0c5c0a31cf16aec2e1888865934aa299625703a8 100644
+--- a/react-native/cpp/src/Presence.cpp
++++ b/react-native/cpp/src/Presence.cpp
+@@ -119,7 +119,7 @@ Function dittoffi_presence_try_set_peer_metadata_json(Runtime &runtime)
+                                           {
+     auto *ditto = jsPointerObjectToCPointer<CDitto_t>(runtime, arguments[0]);
+ 
+-    TypedArrayBase typedArrayBase(runtime, arguments[1].asObject(runtime));
++    ditto_rn::TypedArrayBase typedArrayBase(runtime, arguments[1].asObject(runtime));
+     std::vector<uint8_t> peer_info_vec = typedArrayBase.toVector(runtime);
+     slice_ref_uint8_t peer_info = { .ptr = peer_info_vec.data(), .len = peer_info_vec.size() };
+ 
+diff --git a/react-native/cpp/src/TypedArray.cpp b/react-native/cpp/src/TypedArray.cpp
+index cb9d083feaefc890e804a8c90286b93c3f96aab2..24ac2afd103994634701ffdd8e294a0a6cc48888 100644
+--- a/react-native/cpp/src/TypedArray.cpp
++++ b/react-native/cpp/src/TypedArray.cpp
+@@ -3,6 +3,8 @@
+ #include <unordered_map>
+ #include <stdexcept>
+ 
++namespace ditto_rn {
++
+ template <TypedArrayKind T>
+ using ContentType = typename typedArrayTypeMap<T>::type;
+ 
+@@ -301,3 +303,5 @@ template class TypedArray<TypedArrayKind::Uint16Array>;
+ template class TypedArray<TypedArrayKind::Uint32Array>;
+ template class TypedArray<TypedArrayKind::Float32Array>;
+ template class TypedArray<TypedArrayKind::Float64Array>;
++
++} // namespace ditto_rn
+diff --git a/react-native/cpp/src/Utils.cpp b/react-native/cpp/src/Utils.cpp
+index 2a301aaeb48255146422bf8c250d51ef517ab8f8..de91c25486a034743a2a12c2533df5ab75fee61d 100644
+--- a/react-native/cpp/src/Utils.cpp
++++ b/react-native/cpp/src/Utils.cpp
+@@ -49,7 +49,7 @@ std::vector<uint8_t> jsTypedArrayToCVector(Runtime &runtime, const Value &arg)
+   {
+     return {};
+   }
+-  TypedArrayBase typedArrayBase(runtime, arg.asObject(runtime));
++  ditto_rn::TypedArrayBase typedArrayBase(runtime, arg.asObject(runtime));
+   return typedArrayBase.toVector(runtime);
+ }
+ 
