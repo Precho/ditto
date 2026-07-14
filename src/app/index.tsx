@@ -1,14 +1,33 @@
-import { Platform, StyleSheet } from 'react-native';
+import { PermissionsAndroid, Platform, StyleSheet } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 
 import * as Device from 'expo-device';
 
 import { AnimatedIcon } from '@/components/animated-icon';
-import { HintRow } from '@/components/hint-row';
 import { ThemedText } from '@/components/themed-text';
 import { ThemedView } from '@/components/themed-view';
-import { WebBadge } from '@/components/web-badge';
 import { BottomTabInset, MaxContentWidth, Spacing } from '@/constants/theme';
+
+const requestPermissions = async () => {
+  if (Platform.OS !== 'android') {
+    return;
+  }
+
+  const granted = await PermissionsAndroid.requestMultiple([
+    PermissionsAndroid.PERMISSIONS.BLUETOOTH_CONNECT,
+    PermissionsAndroid.PERMISSIONS.BLUETOOTH_ADVERTISE,
+    PermissionsAndroid.PERMISSIONS.NEARBY_WIFI_DEVICES,
+    PermissionsAndroid.PERMISSIONS.BLUETOOTH_SCAN,
+  ]);
+
+  Object.entries(granted).forEach(([permission, result]) => {
+    if (result === PermissionsAndroid.RESULTS.GRANTED) {
+      console.log(`${permission} granted`);
+    } else {
+      console.log(`${permission} denied`);
+    }
+  });
+};
 
 const getDevMenuHint = () => {
   if (Platform.OS === 'web') {
@@ -40,7 +59,7 @@ const HomeScreen = () => {
           </ThemedText>
         </ThemedView>
 
-        <ThemedText type="code" style={styles.code}>
+        {/* <ThemedText type="code" style={styles.code}>
           get started
         </ThemedText>
 
@@ -56,7 +75,7 @@ const HomeScreen = () => {
           />
         </ThemedView>
 
-        {Platform.OS === 'web' && <WebBadge />}
+        {Platform.OS === 'web' && <WebBadge />} */}
       </SafeAreaView>
     </ThemedView>
   );
