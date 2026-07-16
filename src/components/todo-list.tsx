@@ -1,7 +1,7 @@
 import { ScrollView, StyleSheet, View } from 'react-native';
 
 import { Spacing } from '@/constants/theme';
-import type { Todo } from '@/hooks/use-todos';
+import type { Todo } from '@/types/ditto';
 
 import { ThemedText } from './themed-text';
 import { ThemedView } from './themed-view';

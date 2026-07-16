@@ -1,4 +1,10 @@
-import { Button, PermissionsAndroid, Platform, StyleSheet, View } from 'react-native';
+import {
+  Button,
+  PermissionsAndroid,
+  Platform,
+  StyleSheet,
+  View,
+} from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 
 import { AnimatedIcon } from '@/components/animated-icon';
@@ -6,7 +12,8 @@ import { ThemedText } from '@/components/themed-text';
 import { ThemedView } from '@/components/themed-view';
 import { TodoList } from '@/components/todo-list';
 import { BottomTabInset, MaxContentWidth, Spacing } from '@/constants/theme';
-import { useTodos } from '@/hooks/use-todos';
+import { useDittoContext } from '@/context/ditto-context';
+import { useTodos } from '@/hooks/use-ditto';
 
 const requestPermissions = async () => {
   if (Platform.OS !== 'android') return;
@@ -24,7 +31,10 @@ const requestPermissions = async () => {
 };
 
 const HomeScreen = () => {
-  const { todos, connected, error, connect } = useTodos();
+  const { status, error: connectionError, connect } = useDittoContext();
+  const { items: todos, error: todosError } = useTodos();
+  const isConnected = status === 'connected';
+  const error = connectionError ?? todosError;
 
   return (
     <ThemedView style={styles.container}>
@@ -36,10 +46,13 @@ const HomeScreen = () => {
 
           <View style={styles.statusRow}>
             <View
-              style={[styles.statusDot, connected && styles.statusDotConnected]}
+              style={[
+                styles.statusDot,
+                isConnected && styles.statusDotConnected,
+              ]}
             />
             <ThemedText themeColor="textSecondary">
-              {connected ? 'Connected' : 'Not connected'}
+              {isConnected ? 'Connected' : 'Not connected'}
             </ThemedText>
           </View>
 
@@ -56,7 +69,7 @@ const HomeScreen = () => {
           <Button title="2. Initialize Ditto" onPress={connect} />
         </ThemedView>
 
-        <TodoList todos={todos} connected={connected} />
+        <TodoList todos={todos} connected={isConnected} />
       </SafeAreaView>
     </ThemedView>
   );
